@@ -16,9 +16,32 @@ public class Category {
     @Column(nullable = false, length = 100)
     private String name;
 
+    @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 10)
-    private String type;
+    private CategoryType type;
 
     protected Category() {
+    }
+
+    public Category(Long userId, String name, CategoryType type) {
+        this.userId = userId;
+        this.name = name;
+        this.type = type;
+    }
+    public void update(String name, CategoryType type) {
+    this.name = name;
+    this.type = type;
+}
+
+    public Long getId() {
+        return id;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public CategoryType getType() {
+        return type;
     }
 }

@@ -1,8 +1,11 @@
 package com.varshh.moneytracker.category;
 
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import com.varshh.moneytracker.category.dto.CategoryRequest;
+import com.varshh.moneytracker.category.dto.CategoryResponse;
+import jakarta.validation.Valid;
+import org.springframework.web.bind.annotation.*;
+
+import org.springframework.http.HttpStatus;
 
 import java.util.List;
 
@@ -10,8 +13,40 @@ import java.util.List;
 @RequestMapping("/api/v1/categories")
 public class CategoryController {
 
-    @GetMapping("/types")
-    public List<String> getCategoryTypes() {
-        return List.of("INCOME", "EXPENSE");
+    private final CategoryService categoryService;
+
+    public CategoryController(CategoryService categoryService) {
+        this.categoryService = categoryService;
     }
+
+    @GetMapping
+    public List<CategoryResponse> getCategories(
+            @RequestParam Long userId) {
+        return categoryService.findByUserId(userId);
+    }
+
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public CategoryResponse createCategory(
+        @RequestParam Long userId,
+        @Valid @RequestBody CategoryRequest request) {
+    return categoryService.create(userId, request);
+}
+
+    @PutMapping("/{id}")
+    public CategoryResponse updateCategory(
+        @PathVariable Long id,
+        @RequestParam Long userId,
+        @Valid @RequestBody CategoryRequest request) {
+    return categoryService.update(id, userId, request);
+}
+
+@DeleteMapping("/{id}")
+@ResponseStatus(HttpStatus.NO_CONTENT)
+public void deleteCategory(
+        @PathVariable Long id,
+        @RequestParam Long userId) {
+
+    categoryService.delete(id, userId);
+}
 }
